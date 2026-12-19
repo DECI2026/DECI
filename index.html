@@ -668,7 +668,7 @@ window.addEventListener('resize', () => {
 });
 if (shot) { document.body.style.animation = 'none'; }
 if (flipAt !== null) setTimeout(() => { pageFlip.flip(Math.max(1, startPage + 1)); }, flipAt);
-<script>
+
 (function(){
   try {
     if (typeof pageFlip === 'undefined' || !pageFlip) return;
@@ -705,7 +705,6 @@ if (flipAt !== null) setTimeout(() => { pageFlip.flip(Math.max(1, startPage + 1)
     at(t + 2200, function(){ if (typeof unwarm === 'function') unwarm(); });
   } catch(e) {}
 })();
-</script>
 window.__ready = true;
 
 </script>

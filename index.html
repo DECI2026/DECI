@@ -234,10 +234,10 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
   .bookcard{ position:relative; cursor:pointer; border:0; padding:0; background:transparent; margin-bottom:-6px;
     transform-style:preserve-3d; transform-origin:50% 100%;
     transform:rotate(var(--tilt,0deg)) rotateX(var(--rx,4deg));
-    transition:transform .32s cubic-bezier(.2,.8,.2,1) }
+    transition:transform .48s cubic-bezier(.22,.61,.36,1) }
   .bookcard:hover{ transform:rotate(var(--tilt,0deg)) rotateX(1deg) translateY(-12px) }
   .bookcard .prism{ position:relative; display:block; transform-style:preserve-3d;
-    transform:rotateY(var(--ry,-9deg)); transition:transform .32s cubic-bezier(.2,.8,.2,1) }
+    transform:rotateY(var(--ry,-9deg)); transition:transform .48s cubic-bezier(.22,.61,.36,1) }
   .bookcard:hover .prism{ transform:rotateY(calc(var(--ry,-9deg) * .42)) translateZ(12px) }
   .bookcard .cover{ position:relative; display:block; border-radius:2px 6px 6px 2px; overflow:hidden;
     transform:translateZ(6px); aspect-ratio:var(--ar,1/1.34);
@@ -248,20 +248,19 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
       linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.12) 9%, rgba(0,0,0,0) 22%),
       linear-gradient(90deg, rgba(0,0,0,0) 0 6.5%, rgba(0,0,0,.5) 7.2%, rgba(255,255,255,.08) 8.2%, rgba(0,0,0,.18) 9%, rgba(0,0,0,0) 11%),
       linear-gradient(105deg, rgba(255,255,255,.12), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 72%, rgba(0,0,0,.28)) }
-  .bookcard .paper{ position:absolute; inset:7px 8px 7px 14px; z-index:1; border-radius:1px;
-    background:linear-gradient(165deg,#e6d5b0,#d6c095 58%,#c6ad80);
-    box-shadow:inset 0 0 0 1px rgba(120,90,50,.35), inset 0 1px 0 rgba(255,246,225,.65), 0 1px 3px rgba(0,0,0,.35);
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:8px 5px 6px; overflow:hidden }
-  .bookcard .polaroid{ position:relative; width:62%; margin:3px auto 0; padding:3px 3px 6px;
-    background:#f8f1e1; box-shadow:0 2px 5px rgba(0,0,0,.32); transform:rotate(var(--pr,-2deg)) }
+  .bookcard .cover{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:9px 6px 8px }
+  .bookcard .polaroid{ position:relative; width:58%; margin:2px auto 0; padding:3px 3px 6px;
+    background:#f8f1e1; box-shadow:0 2px 5px rgba(0,0,0,.45); transform:rotate(var(--pr,-2deg)) }
   .bookcard .polaroid img{ display:block; width:100%; aspect-ratio:1/1.06; object-fit:cover;
     filter:saturate(.92) contrast(1.05) }
   .bookcard .tape{ position:absolute; top:-5px; left:50%; transform:translateX(-50%) rotate(-4deg);
     width:34px; height:9px; background:rgba(242,232,202,.66); box-shadow:0 1px 2px rgba(0,0,0,.16) }
-  .bookcard .name{ margin-top:7px; padding-top:4px; width:100%; text-align:center; flex:0 0 auto;
-    font-family:'Amiri',serif; font-size:12px; color:#4a3320; letter-spacing:.4px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    border-top:1px solid rgba(90,65,35,.28) }
+  .bookcard .name{ margin-top:auto; padding:3px 5px 4px; width:88%; text-align:center; flex:0 0 auto;
+    font-family:'Amiri',serif; font-size:12px; color:#3b2a19; letter-spacing:.4px;
+    background:linear-gradient(165deg,#e7d7b4,#d3bc92);
+    box-shadow:inset 0 0 0 1px rgba(120,90,50,.35), 0 1px 3px rgba(0,0,0,.4);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .bookcard .pages{ position:absolute; top:3%; bottom:3%; right:calc(-1 * var(--dp,10px)); width:var(--dp,10px); border-radius:0 2px 2px 0;
     transform-origin:left center; transform:rotateY(40deg);
     background:
@@ -296,6 +295,15 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
     opacity:0; visibility:hidden; z-index:8; perspective:2400px; perspective-origin:50% 45%;
     transition:opacity .35s ease, visibility .35s; background:radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,.35), rgba(0,0,0,.62)) }
   .story.on{ opacity:1; visibility:visible }
+
+  .rnav{ display:flex; gap:11px; flex-wrap:wrap; justify-content:center; margin-top:16px; z-index:6; position:relative }
+  .rnav button{ font-family:'Cairo',sans-serif; font-weight:700; font-size:12.5px; border:1px solid rgba(255,240,205,.22);
+    cursor:pointer; color:#f4e8cd; padding:11px 19px; border-radius:6px;
+    background:#2c2013; box-shadow:0 9px 18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(232,208,160,.28), inset 0 0 0 1px rgba(255,255,255,.25);
+    transition:transform .16s ease, filter .16s ease }
+  .rnav button:hover:not(:disabled){ transform:translateY(-1px); filter:brightness(1.07) }
+  .rnav button:disabled{ opacity:.45; cursor:default }
+  @media (max-width:700px){ .rnav{ margin-top:10px; gap:8px } .rnav button{ padding:9px 13px; font-size:11.5px } }
   .rbook{ position:relative; width:min(880px,94vw); height:min(560px,72vh);
     transform-style:preserve-3d; filter:drop-shadow(0 34px 44px rgba(0,0,0,.75)) }
   .rspread{ position:absolute; inset:0; transform-style:preserve-3d }
@@ -800,8 +808,12 @@ window.__ready = true;
         <div class="rcover" id="rcover"><img id="rcoverImg" alt="" /><div class="rlabel" id="rlabel"></div></div>
       </div>
     </div>
-    <button class="rclose" id="storyClose" aria-label="إغلاق">✕</button>
-    <div class="rhint">دوس على يمين الصفحة عشان تقلب — والشمال ترجّع</div>
+    <div class="rnav" id="rnav">
+      <button id="rPrev" disabled>⟶ الصفحة السابقة</button>
+      <button id="rNext">الصفحة التالية ⟵</button>
+      <button id="rClose">✕ أغلق الكتاب</button>
+    </div>
+    <div class="rhint">اسحب الورقة بإيدك، أو دوس على الحرف أو استخدم الأسهم</div>
 </div>
 </div>
 
@@ -846,10 +858,8 @@ window.__ready = true;
         html += '<button class="bookcard" data-i="' + i + '" style="--tilt:' + tilt.toFixed(2) + 'deg;--ry:' + ry + 'deg;--rx:' + rx + 'deg;--ar:1/' + ar + ';--dp:' + dp + 'px;--pr:' + (((i % 5) - 2) * 1.6).toFixed(1) + 'deg;--cov1:' + cov[0] + ';--cov2:' + cov[1] + '" aria-label="' + PEOPLE[i][0] + '">' +
                   '<span class="prism">' +
                     '<span class="cover">' +
-                      '<span class="paper">' +
-                        '<span class="polaroid"><img src="' + PORTRAITS[i] + '" alt="صورة ' + PEOPLE[i][0] + '" loading="lazy" draggable="false"><span class="tape"></span></span>' +
-                        '<span class="name">' + PEOPLE[i][0] + '</span>' +
-                      '</span>' +
+                      '<span class="polaroid"><img src="' + PORTRAITS[i] + '" alt="صورة ' + PEOPLE[i][0] + '" loading="lazy" draggable="false"><span class="tape"></span></span>' +
+                      '<span class="name">' + PEOPLE[i][0] + '</span>' +
                       '<span class="spine"></span>' +
                     '</span>' +
                     '<span class="pages"></span>' +
@@ -949,6 +959,7 @@ window.__ready = true;
     rcoverImg.src = PORTRAITS[i];
     rlabel.textContent = p[0];
     renderSpread();
+    if (typeof syncNav === 'function') syncNav();
     rleaf.classList.remove('turned');
     rleaf.style.transition = 'none';
     story.classList.remove('open');
@@ -973,12 +984,40 @@ window.__ready = true;
     timers.push(setTimeout(function(){
       spreadIdx = next;
       renderSpread();
+      if (typeof syncNav === 'function') syncNav();
       rleaf.style.transition = 'none';
       rleaf.classList.remove('turned');
       void rleaf.offsetWidth;
       rleaf.style.transition = '';
     }, 760));
   }
+  var rPrevBtn = document.getElementById('rPrev'), rNextBtn = document.getElementById('rNext');
+  function syncNav(){
+    rPrevBtn.disabled = (spreadIdx === 0);
+    rNextBtn.disabled = (spreadIdx === 1);
+  }
+  rNextBtn.addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 0) turnPage(); });
+  rPrevBtn.addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 1) turnPage(); });
+  document.getElementById('rClose').addEventListener('click', function(e){ e.stopPropagation(); closeStory(); });
+  document.addEventListener('keydown', function(e){
+    if (!story.classList.contains('on')) return;
+    if (e.key === 'ArrowLeft' && spreadIdx === 0) turnPage();
+    if (e.key === 'ArrowRight' && spreadIdx === 1) turnPage();
+    if (e.key === 'Escape') closeStory();
+  });
+  (function(){
+    var sx = null, sy = null;
+    var rb = document.getElementById('rbook');
+    rb.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; }, {passive:true});
+    rb.addEventListener('pointerup', function(e){
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) < 34 || Math.abs(dy) > Math.abs(dx)) return;
+      if (dx < 0 && spreadIdx === 0) turnPage();
+      else if (dx > 0 && spreadIdx === 1) turnPage();
+    }, {passive:true});
+  })();
   document.getElementById('rrightInner').addEventListener('click', function(e){ e.stopPropagation(); turnPage(); });
   rfrontInner.addEventListener('click', function(e){ e.stopPropagation(); turnPage(); });
   document.getElementById('rleftInner').addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 1) turnPage(); });
@@ -987,7 +1026,7 @@ window.__ready = true;
   openBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLib(); } });
   closeBtn.addEventListener('click', closeLib);
   pedestal.addEventListener('click', closeLib);
-  storyClose.addEventListener('click', closeStory);
+  if (storyClose) storyClose.addEventListener('click', closeStory);
   story.addEventListener('click', function(e){ if (e.target === story) closeStory(); });
   shelf.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('.bookcard') : null;

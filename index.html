@@ -1001,8 +1001,9 @@ window.__ready = true;
       var inner = pg.querySelector('.pg-inner');
       if (inner){
         inner.innerHTML = '<div class="kicker">' + (k === 0 ? 'قصة قصيرة' : 'تكملة الحكاية') + '</div>' +
-          '<h3>' + (k === 0 ? p[0] : 'باقي الحكاية') + '</h3><div class="rule"></div>' +
-          '<p>' + parts[k] + '</p>' +
+          '<h3 style="font-family:Cairo,sans-serif;font-weight:700;font-size:19px;line-height:1.7;color:#4a3418;margin:6px 0 0">' + (k === 0 ? p[0] : 'باقي الحكاية') + '</h3>' +
+          '<div class="rule"></div>' +
+          '<p style="font-family:Cairo,sans-serif;font-size:15px;line-height:2.15;color:#4a3520;margin:10px 0 0">' + parts[k] + '</p>' +
           '<div class="kicker" style="margin-top:auto;color:#8a7145;font-size:12px">من دفتر الذكريات — شخصية خيالية</div>';
       }
       out.push(pg);
@@ -1012,7 +1013,7 @@ window.__ready = true;
     if (ei) ei.innerHTML = '<div class="cover-inner" style="justify-content:center;gap:10px">' +
       '<div class="kicker">آخر الصفحة</div>' +
       '<div style="font-family:Amiri,serif;font-size:40px;color:var(--maroon)">♡</div>' +
-      '<div style="font-family:Amiri,serif;font-size:15px;line-height:2;color:#6a5334">كل واحد في الدفعة ليه صفحة..<br>ودي صفحة ' + p[0] + '</div></div>';
+      '<div style="font-family:Cairo,sans-serif;font-size:15px;line-height:2;color:#6a5334">كل واحد في الدفعة ليه صفحة..<br>ودي صفحة ' + p[0] + '</div></div>';
     out.push(end);
     return out;
   }

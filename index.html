@@ -995,15 +995,15 @@ window.__ready = true;
     var text = p[1];
     var cut = text.indexOf('،', Math.floor(text.length/2));
     if (cut < 0) cut = Math.floor(text.length/2);
-    var parts = [text.slice(0, cut+1), text.slice(cut+1).trim()];
-    for (var k = 0; k < 2; k++){
+    var parts = [text];
+    for (var k = 0; k < 1; k++){
       var pg = pageFromTemplate(softTpl, 'soft');
       var inner = pg.querySelector('.pg-inner');
       if (inner){
         inner.innerHTML = '<div class="kicker">' + (k === 0 ? 'قصة قصيرة' : 'تكملة الحكاية') + '</div>' +
           '<h3 style="font-family:Cairo,sans-serif;font-weight:700;font-size:19px;line-height:1.7;color:#4a3418;margin:6px 0 0">' + (k === 0 ? p[0] : 'باقي الحكاية') + '</h3>' +
           '<div class="rule"></div>' +
-          '<p style="font-family:Cairo,sans-serif;font-size:15px;line-height:2.15;color:#4a3520;margin:10px 0 0">' + parts[k] + '</p>' +
+          '<p style="font-family:Cairo,sans-serif;font-size:16.5px;line-height:2.3;color:#4a3520;margin:14px 0 0">' + parts[k] + '</p>' +
           '<div class="kicker" style="margin-top:auto;color:#8a7145;font-size:12px">من دفتر الذكريات — شخصية خيالية</div>';
       }
       out.push(pg);

@@ -122,6 +122,11 @@
   .hint b{color:#f7ecc9}
   @media (max-width:900px){ body{padding:16px 10px 12px} .props{opacity:.5} }
 </style>
+<style>
+  /* --- تنعيم التقليب: تثبيت ارتفاع التلميح + رفع صفحات التقليب على الكومبوزيتور --- */
+  .hint{min-height:2.9em}
+  #book.is-turning .stf__item{will-change:transform}
+</style>
 </head>
 <body>
 
@@ -406,6 +411,7 @@ const pageFlip = new St.PageFlip(bookEl, {
 });
 pageFlip.loadFromHTML(document.querySelectorAll('#book .page'));
 
+let lastIdx = -1;
 function sync(){
   const idx = pageFlip.getCurrentPageIndex();
   const total = BUILD.length;
@@ -414,12 +420,15 @@ function sync(){
   btnPrev.disabled = idx <= 0;
   btnNext.disabled = idx >= total - 1;
   btnClose.disabled = idx === 0;
-  hint.innerHTML = idx === 0
-    ? 'الكتاب مقفول.. دوس عليه عشان تفتح الذكريات'
-    : 'صفحة <b>' + (idx + 1) + '</b> من <b>' + total + '</b> — اسحب الورقة بإيدك، أو دوس على الحرف، أو استخدم الأسهم';
+  if (idx !== lastIdx) {
+    lastIdx = idx;
+    hint.innerHTML = idx === 0
+      ? 'الكتاب مقفول.. دوس عليه عشان تفتح الذكريات'
+      : 'صفحة <b>' + (idx + 1) + '</b> من <b>' + total + '</b> — اسحب الورقة بإيدك، أو دوس على الحرف، أو استخدم الأسهم';
+  }
 }
 pageFlip.on('flip', sync);
-pageFlip.on('changeState', sync);
+pageFlip.on('changeState', (e, state) => { if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
 sync();
 
 /* فتح الكتاب بالدوس على الغلاف */
@@ -431,8 +440,20 @@ bookEl.addEventListener('pointerup', (e) => {
   downPt = null;
   if (moved < 9 && pageFlip.getCurrentPageIndex() === 0) pageFlip.flip(1);
 });
-btnNext.addEventListener('click', () => pageFlip.flipNext());
-btnPrev.addEventListener('click', () => pageFlip.flipPrev());
+var warmTimer = null;
+function warm(){
+  bookEl.classList.add('is-turning');
+  void bookEl.offsetHeight;
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(unwarm, 2200);
+}
+function unwarm(){ clearTimeout(warmTimer); bookEl.classList.remove('is-turning'); }
+[btnPrev, btnNext].forEach((b) => {
+  b.addEventListener('pointerdown', warm, { passive: true });
+  b.addEventListener('touchstart', warm, { passive: true });
+});
+btnNext.addEventListener('click', () => { warm(); pageFlip.flipNext(); });
+btnPrev.addEventListener('click', () => { warm(); pageFlip.flipPrev(); });
 btnClose.addEventListener('click', () => pageFlip.flip(0));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') pageFlip.flipNext();

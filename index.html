@@ -131,10 +131,6 @@
 <style>
 
 .book-wrap{position:relative;z-index:2}
-.intro-veil{position:absolute;inset:-6% -2%;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
-  -webkit-backdrop-filter:blur(2.6px) saturate(.96);backdrop-filter:blur(2.6px) saturate(.96);
-  background:radial-gradient(58% 48% at 50% 42%, rgba(255,206,140,.12), rgba(0,0,0,.20))}
-body.intro-cam .intro-veil{opacity:1}
 body.intro-cam .book-wrap{animation:camIn 7.6s cubic-bezier(.18,.72,.22,1) both}
 @keyframes camIn{
   0%{transform:scale(1.075) translate3d(-1.4%,1.6%,0) rotate(-.45deg)}
@@ -296,6 +292,8 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
     transition:opacity .35s ease, visibility .35s; background:radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,.35), rgba(0,0,0,.62)) }
   .story.on{ opacity:1; visibility:visible }
 
+  .sbook{ width:min(880px,92vw); height:min(560px,68vh); position:relative }
+  @media (max-width:700px){ .sbook{ width:94vw; height:min(520px,64vh) } }
   .rnav{ display:flex; gap:11px; flex-wrap:wrap; justify-content:center; margin-top:16px; z-index:6; position:relative }
   .rnav button{ font-family:'Cairo',sans-serif; font-weight:700; font-size:12.5px; border:1px solid rgba(255,240,205,.22);
     cursor:pointer; color:#f4e8cd; padding:11px 19px; border-radius:6px;
@@ -713,9 +711,6 @@ if (flipAt !== null) setTimeout(() => { pageFlip.flip(Math.max(1, startPage + 1)
     if (typeof flipAt !== 'undefined' && flipAt !== null) return;
     var stage = document.querySelector('.stage');
     var wrap = document.getElementById('bookWrap');
-    var veil = document.createElement('div');
-    veil.className = 'intro-veil';
-    if (stage && wrap) { stage.insertBefore(veil, wrap); }
     var dust = document.createElement('div');
     dust.className = 'intro-dust';
     for (var d = 0; d < 10; d++) {
@@ -732,7 +727,6 @@ if (flipAt !== null) setTimeout(() => { pageFlip.flip(Math.max(1, startPage + 1)
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       document.body.classList.remove('intro-cam');
       if (dust) dust.style.opacity = '0';
-      if (veil) veil.style.opacity = '0';
     }
     ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){
       window.addEventListener(ev, stop, {passive:true, once:true});
@@ -796,18 +790,7 @@ window.__ready = true;
   </div>
 
   <div class="story" id="story" aria-hidden="true">
-    <div class="rbook" id="rbook">
-      <div class="rspread">
-        <div class="rpage rleft"><div class="rinner" id="rleftInner"></div></div>
-        <div class="rpage rright"><div class="rinner" id="rrightInner"></div></div>
-        <div class="rgutter"></div>
-        <div class="rleaf" id="rleaf">
-          <div class="rface front"><div class="rinner" id="rfrontInner"></div></div>
-          <div class="rface back"><div class="rinner" id="rbackInner"></div></div>
-        </div>
-        <div class="rcover" id="rcover"><img id="rcoverImg" alt="" /><div class="rlabel" id="rlabel"></div></div>
-      </div>
-    </div>
+    <div class="sbook" id="sbook"></div>
     <div class="rnav" id="rnav">
       <button id="rPrev" disabled>⟶ الصفحة السابقة</button>
       <button id="rNext">الصفحة التالية ⟵</button>
@@ -912,116 +895,97 @@ window.__ready = true;
     lib.setAttribute('aria-hidden', 'true');
     closeStory();
   }
-  var rcover = document.getElementById('rcover');
-  var rcoverImg = document.getElementById('rcoverImg');
-  var rlabel = document.getElementById('rlabel');
-  var rleaf = document.getElementById('rleaf');
-  var rleftInner = document.getElementById('rleftInner');
-  var rrightInner = document.getElementById('rrightInner');
-  var rfrontInner = document.getElementById('rfrontInner');
-  var rbackInner = document.getElementById('rbackInner');
-  var spreadIdx = 0, currentPerson = 0, timers = [];
+  var sbookEl = document.getElementById('sbook');
+  var rPrevBtn = document.getElementById('rPrev'), rNextBtn = document.getElementById('rNext');
+  var storyFlip = null, currentPerson = 0;
 
-  function pageTitle(p){
-    return '<div class="rtitle"><div class="rk">قصة قصيرة</div><h4>' + p[0] + '</h4><div class="rline"></div>' +
-           '<img class="rphoto" style="height:46%;margin-top:18px" src="' + PORTRAITS[currentPerson] + '" alt=""><div class="rsub">من دفتر الذكريات</div></div>';
+  function pageFromTemplate(tpl, density){
+    var el = tpl.cloneNode(true);
+    el.className = 'page';
+    el.setAttribute('data-density', density || 'soft');
+    el.removeAttribute('style');
+    return el;
   }
-  function pageText(p, part){
-    var t = p[1];
-    var cut = t.indexOf('،', Math.floor(t.length/2));
-    if (cut < 0) cut = Math.floor(t.length/2);
-    var first = part === 0 ? t.slice(0, cut + 1) : t.slice(cut + 1).trim();
-    return '<div class="rtext"><h5>' + (part === 0 ? p[0] : 'تكملة الحكاية') + '</h5><p>' + first + '</p>' +
-           '<div class="rfoot">من دفتر الذكريات — شخصية خيالية</div></div>';
-  }
-  function pageClosing(){
-    return '<div class="rtitle"><div class="rk">آخر الصفحة</div><h4>♡</h4><div class="rline"></div>' +
-           '<div class="rsub" style="font-size:15px;line-height:2.1">كل واحد في الدفعة ليه صفحة..<br>ودي صفحة ' + PEOPLE[currentPerson][0] + '</div></div>';
-  }
-  function renderSpread(){
-    var p = PEOPLE[currentPerson];
-    if (spreadIdx === 0){
-      rrightInner.innerHTML = pageTitle(p);
-      rleftInner.innerHTML = pageText(p, 0);
-      rfrontInner.innerHTML = pageTitle(p);
-      rbackInner.innerHTML = pageText(p, 0);
-    } else {
-      rrightInner.innerHTML = pageText(p, 1);
-      rleftInner.innerHTML = pageClosing();
-      rfrontInner.innerHTML = pageText(p, 1);
-      rbackInner.innerHTML = pageClosing();
+  function storyPages(i){
+    var p = PEOPLE[i];
+    var src = document.querySelectorAll('#book .page');
+    var coverTpl = src[0], softTpl = src[2] || src[1];
+    var out = [];
+    var cover = pageFromTemplate(coverTpl, 'hard');
+    var ci = cover.querySelector('.pg-inner');
+    if (ci){
+      ci.innerHTML = '<div class="cover-inner" style="gap:8px">' +
+        '<div class="kicker" style="color:#8f7850;letter-spacing:2px">قصة قصيرة</div>' +
+        '<div style="font-family:Amiri,serif;font-size:26px;color:#5b4227;margin:4px 0">' + p[0] + '</div>' +
+        '<figure class="polaroid" style="--rot:-3deg;width:62%;margin:4px auto 0"><div class="tape"></div>' +
+        '<img src="' + PORTRAITS[i] + '" alt=""></figure>' +
+        '<div class="kicker" style="margin-top:8px;color:#8a7145">من دفتر الذكريات</div></div>';
     }
+    out.push(cover);
+    var text = p[1];
+    var cut = text.indexOf('،', Math.floor(text.length/2));
+    if (cut < 0) cut = Math.floor(text.length/2);
+    var parts = [text.slice(0, cut+1), text.slice(cut+1).trim()];
+    for (var k = 0; k < 2; k++){
+      var pg = pageFromTemplate(softTpl, 'soft');
+      var inner = pg.querySelector('.pg-inner');
+      if (inner){
+        inner.innerHTML = '<div class="kicker">' + (k === 0 ? 'قصة قصيرة' : 'تكملة الحكاية') + '</div>' +
+          '<h3>' + (k === 0 ? p[0] : 'باقي الحكاية') + '</h3><div class="rule"></div>' +
+          '<p>' + parts[k] + '</p>' +
+          '<div class="kicker" style="margin-top:auto;color:#8a7145;font-size:12px">من دفتر الذكريات — شخصية خيالية</div>';
+      }
+      out.push(pg);
+    }
+    var end = pageFromTemplate(softTpl, 'soft');
+    var ei = end.querySelector('.pg-inner');
+    if (ei) ei.innerHTML = '<div class="cover-inner" style="justify-content:center;gap:10px">' +
+      '<div class="kicker">آخر الصفحة</div>' +
+      '<div style="font-family:Amiri,serif;font-size:40px;color:var(--maroon)">♡</div>' +
+      '<div style="font-family:Amiri,serif;font-size:15px;line-height:2;color:#6a5334">كل واحد في الدفعة ليه صفحة..<br>ودي صفحة ' + p[0] + '</div></div>';
+    out.push(end);
+    return out;
+  }
+  function syncNav(){
+    if (!storyFlip) return;
+    var idx = storyFlip.getCurrentPageIndex();
+    var last = storyFlip.getPageCount() - 1;
+    rPrevBtn.disabled = (idx <= 0);
+    rNextBtn.disabled = (idx >= last);
   }
   function openStory(i){
     currentPerson = i;
-    spreadIdx = 0;
-    var p = PEOPLE[i];
-    rcoverImg.src = PORTRAITS[i];
-    rlabel.textContent = p[0];
-    renderSpread();
-    if (typeof syncNav === 'function') syncNav();
-    rleaf.classList.remove('turned');
-    rleaf.style.transition = 'none';
-    story.classList.remove('open');
     story.classList.add('on');
     story.setAttribute('aria-hidden', 'false');
-    void story.offsetWidth;
-    timers.forEach(clearTimeout); timers = [];
-    timers.push(setTimeout(function(){ story.classList.add('open'); }, 80));
+    sbookEl.innerHTML = '';
+    if (storyFlip){ try { storyFlip.destroy(); } catch(e){} storyFlip = null; }
+    var pages = storyPages(i);
+    for (var q = 0; q < pages.length; q++) sbookEl.appendChild(pages[q]);
+    var w = Math.max(320, Math.min(880, Math.round(window.innerWidth * 0.92)));
+    var h = Math.max(420, Math.min(560, Math.round(window.innerHeight * 0.68)));
+    storyFlip = new St.PageFlip(sbookEl, {
+      width: Math.round(w / 2), height: h, size: 'fixed',
+      showCover: true, usePortrait: true, drawShadow: true, maxShadowOpacity: 0.55,
+      flippingTime: 900, showPageCorners: true, mobileScrollSupport: false,
+      swipeDistance: 24, clickEventForward: true, useMouseEvents: true, startPage: 0
+    });
+    storyFlip.loadFromHTML(sbookEl.querySelectorAll('.page'));
+    storyFlip.on('flip', function(){ syncNav(); });
+    setTimeout(syncNav, 80);
   }
   function closeStory(){
     story.classList.remove('on');
-    story.classList.remove('open');
     story.setAttribute('aria-hidden', 'true');
   }
-  function turnPage(){
-    var next = spreadIdx === 0 ? 1 : 0;
-    /* fill the leaf's back with the NEXT spread's left page before turning */
-    rbackInner.innerHTML = (next === 0) ? pageText(PEOPLE[currentPerson], 0) : pageClosing();
-    rfrontInner.innerHTML = (spreadIdx === 0) ? pageTitle(PEOPLE[currentPerson]) : pageText(PEOPLE[currentPerson], 1);
-    rleaf.style.transition = '';
-    rleaf.classList.toggle('turned');
-    timers.push(setTimeout(function(){
-      spreadIdx = next;
-      renderSpread();
-      if (typeof syncNav === 'function') syncNav();
-      rleaf.style.transition = 'none';
-      rleaf.classList.remove('turned');
-      void rleaf.offsetWidth;
-      rleaf.style.transition = '';
-    }, 760));
-  }
-  var rPrevBtn = document.getElementById('rPrev'), rNextBtn = document.getElementById('rNext');
-  function syncNav(){
-    rPrevBtn.disabled = (spreadIdx === 0);
-    rNextBtn.disabled = (spreadIdx === 1);
-  }
-  rNextBtn.addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 0) turnPage(); });
-  rPrevBtn.addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 1) turnPage(); });
+  rNextBtn.addEventListener('click', function(e){ e.stopPropagation(); if (storyFlip) storyFlip.flipNext(); });
+  rPrevBtn.addEventListener('click', function(e){ e.stopPropagation(); if (storyFlip) storyFlip.flipPrev(); });
   document.getElementById('rClose').addEventListener('click', function(e){ e.stopPropagation(); closeStory(); });
   document.addEventListener('keydown', function(e){
-    if (!story.classList.contains('on')) return;
-    if (e.key === 'ArrowLeft' && spreadIdx === 0) turnPage();
-    if (e.key === 'ArrowRight' && spreadIdx === 1) turnPage();
+    if (!story.classList.contains('on') || !storyFlip) return;
+    if (e.key === 'ArrowLeft') storyFlip.flipNext();
+    if (e.key === 'ArrowRight') storyFlip.flipPrev();
     if (e.key === 'Escape') closeStory();
   });
-  (function(){
-    var sx = null, sy = null;
-    var rb = document.getElementById('rbook');
-    rb.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; }, {passive:true});
-    rb.addEventListener('pointerup', function(e){
-      if (sx === null) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      sx = null;
-      if (Math.abs(dx) < 34 || Math.abs(dy) > Math.abs(dx)) return;
-      if (dx < 0 && spreadIdx === 0) turnPage();
-      else if (dx > 0 && spreadIdx === 1) turnPage();
-    }, {passive:true});
-  })();
-  document.getElementById('rrightInner').addEventListener('click', function(e){ e.stopPropagation(); turnPage(); });
-  rfrontInner.addEventListener('click', function(e){ e.stopPropagation(); turnPage(); });
-  document.getElementById('rleftInner').addEventListener('click', function(e){ e.stopPropagation(); if (spreadIdx === 1) turnPage(); });
-
   openBtn.addEventListener('click', openLib);
   openBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLib(); } });
   closeBtn.addEventListener('click', closeLib);

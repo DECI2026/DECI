@@ -348,7 +348,8 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
     .shelf{ padding:14px 12px 16px; border-radius:12px }
     .shelf-row{ gap:7px }
     .bookcard{ padding:3px 3px 0 }
-    .bookcard .plate{ font-size:9.5px; padding:3px 1px 4px }
+    .bookcard .name{ font-size:11px; margin-top:6px }
+    .bookcard .polaroid{ width:66% }
     .board{ height:8px; margin:6px 0 9px }
     .pedestal{ bottom:1vh; left:2vw } .pedestal-cover{ width:76px } .pedestal-label{ font-size:9.5px; max-width:96px }
     .lib-note{ display:none }
@@ -826,7 +827,7 @@ window.__ready = true;
   if (typeof IMG !== 'undefined' && IMG && IMG.cover) coverImg.src = IMG.cover;
   else { var c = document.querySelector('#book img'); if (c) coverImg.src = c.src; }
 
-  function cols(){ return window.innerWidth < 700 ? 4 : 5; }
+  function cols(){ return window.innerWidth < 480 ? 3 : (window.innerWidth < 760 ? 4 : 5); }
 
   function buildShelf(){
     var c = cols(), rows = Math.ceil(PEOPLE.length / c), html = '';

@@ -694,14 +694,17 @@ if (flipAt !== null) setTimeout(() => { pageFlip.flip(Math.max(1, startPage + 1)
       t += 105;
     }
     t += 420;
-    for (var j = 0; j < steps; j++){
+    for (var j = 0; j < steps - 1; j++){
       at(t, function(){ pageFlip.flipPrev(); });
       t += 80;
     }
-    at(t + 300, function(){
+    function settle(){
+      if (cancelled) return;
       if (pageFlip.getCurrentPageIndex() !== 1) { pageFlip.flip(1); }
       document.documentElement.classList.add('intro-done');
-    });
+    }
+    at(t + 900, settle);
+    at(t + 1900, settle);
     at(t + 2200, function(){ if (typeof unwarm === 'function') unwarm(); });
   } catch(e) {}
 })();

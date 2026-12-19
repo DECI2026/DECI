@@ -203,17 +203,24 @@
     box-shadow:0 10px 16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,228,186,.45), inset 0 -2px 3px rgba(0,0,0,.5) }
   .shelf-row:last-of-type .board{ margin-bottom:0 }
 
-  .bookcard{ position:relative; border-radius:3px 7px 7px 3px; padding:5px 5px 0; cursor:pointer; border:0;
-    background:linear-gradient(160deg,#f8f1de,#e3d4b5);
-    box-shadow:0 10px 18px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.45);
-    transform:rotate(var(--tilt,-1deg));
-    transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease }
-  .bookcard:hover{ transform:rotate(0deg) translateY(-9px) scale(1.05); box-shadow:0 20px 34px rgba(0,0,0,.62) }
-  .bookcard img{ width:100%; aspect-ratio:3/4; object-fit:cover; display:block; border-radius:2px }
-  .bookcard .plate{ font-family:'Amiri',serif; font-size:12px; color:#4a3b26; text-align:center;
-    padding:5px 2px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-  .bookcard::after{ content:""; position:absolute; top:7px; bottom:7px; right:-5px; width:6px; border-radius:0 4px 4px 0;
-    background:linear-gradient(90deg, rgba(126,94,52,.8), rgba(58,38,18,.9)) }
+  .shelf-row{ align-items:end }
+  .bookcard{ position:relative; cursor:pointer; border:0; padding:0; background:transparent;
+    transform-origin:50% 100%; transform:rotateX(7deg) rotate(var(--tilt,-1deg));
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease;
+    filter:drop-shadow(0 12px 12px rgba(0,0,0,.55)) }
+  .bookcard:hover{ transform:rotateX(3deg) rotate(0deg) translateY(-10px); filter:drop-shadow(0 20px 18px rgba(0,0,0,.6)) }
+  .bookcard .cover{ position:relative; display:block; border-radius:2px 5px 5px 2px; overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), inset -8px 0 12px rgba(0,0,0,.45) }
+  .bookcard img{ width:100%; aspect-ratio:3/4; object-fit:cover; display:block }
+  .bookcard .plate{ position:absolute; left:0; right:0; bottom:0; padding:16px 5px 6px;
+    font-family:'Amiri',serif; font-size:12px; color:#f6ecd6; text-align:center;
+    background:linear-gradient(rgba(18,10,4,0), rgba(18,10,4,.82));
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .bookcard .pages{ position:absolute; top:4%; bottom:4%; right:-6px; width:7px; border-radius:0 3px 3px 0;
+    background:repeating-linear-gradient(180deg,#efe3c8 0 2px,#d8c8a6 2px 3px);
+    box-shadow:1px 0 0 rgba(0,0,0,.35) }
+  .bookcard .spine{ position:absolute; top:0; bottom:0; left:0; width:9px;
+    background:linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,0)); border-radius:2px 0 0 2px }
 
   .pedestal{ position:absolute; left:3vw; bottom:2vh; text-align:center;
     cursor:pointer; z-index:4; transition:transform .3s ease }
@@ -233,25 +240,35 @@
   .lib-close{ padding:9px 15px }
   .lib-note{ position:absolute; right:16px; bottom:14px; font-size:11px; color:rgba(240,226,191,.55); z-index:6; text-align:right }
 
-  .story{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px;
-    background:rgba(10,7,3,.74); opacity:0; visibility:hidden; z-index:8;
-    transition:opacity .35s ease, visibility .35s }
+  .story{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(10,7,3,.78); opacity:0; visibility:hidden; z-index:8; perspective:2200px;
+    transition:opacity .3s ease, visibility .3s }
   .story.on{ opacity:1; visibility:visible }
-  .story-card{ position:relative; display:flex; gap:18px; width:min(680px,94vw); padding:18px; border-radius:6px;
+  .rbook{ position:relative; width:min(760px,94vw); height:min(560px,84vh); transform-style:preserve-3d }
+  .rpage{ position:absolute; inset:0; border-radius:4px; overflow:hidden; display:flex; gap:16px; padding:16px;
     background-image:var(--kraft); background-size:cover;
-    box-shadow:0 30px 60px rgba(0,0,0,.72), inset 0 0 0 1px rgba(255,255,255,.4);
-    transform:translateY(16px) scale(.97); transition:transform .38s cubic-bezier(.2,.8,.2,1) }
-  .story.on .story-card{ transform:none }
-  .story-portrait{ width:min(196px,34vw); aspect-ratio:3/4; object-fit:cover; border-radius:3px;
-    box-shadow:0 12px 24px rgba(40,25,8,.55); flex:0 0 auto }
-  .story-body{ flex:1; min-width:0; display:flex; flex-direction:column }
-  .story-kicker{ font-size:10.5px; letter-spacing:2.5px; color:#8f7850 }
-  .story-body h4{ font-family:'Amiri',serif; font-size:27px; color:#5c4326; margin:4px 0 6px }
-  .story-rule{ width:70px; height:2px; background:#b0503f; margin-bottom:10px; opacity:.85 }
-  .story-body p{ font-family:'Amiri',serif; font-size:15.5px; line-height:2; color:#4a3b26 }
-  .story-foot{ margin-top:auto; font-size:10.5px; color:#8f7850; padding-top:12px }
-  .story-close{ position:absolute; top:8px; left:8px; background:rgba(44,32,19,.92); color:#f4e8cd;
-    border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:13px }
+    box-shadow:0 30px 60px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.35) }
+  .rportrait{ width:38%; object-fit:cover; border-radius:3px; box-shadow:0 10px 22px rgba(40,25,8,.5) }
+  .rtext{ flex:1; min-width:0; display:flex; flex-direction:column; text-align:right }
+  .rkicker{ font-size:10.5px; letter-spacing:2.5px; color:#8f7850 }
+  .rtext h4{ font-family:'Amiri',serif; font-size:30px; color:#5c4326; margin:4px 0 6px }
+  .rrule{ width:70px; height:2px; background:#b0503f; margin-bottom:10px; opacity:.85 }
+  .rtext p{ font-family:'Amiri',serif; font-size:16px; line-height:2; color:#4a3b26 }
+  .rfoot{ margin-top:auto; font-size:10.5px; color:#8f7850; padding-top:10px }
+  .rleaf{ position:absolute; inset:0; border-radius:4px; transform-origin:right center; transform:rotateY(0deg);
+    background:linear-gradient(90deg,#efe4c9,#f8f0dc 40%,#e9dcc0); transform-style:preserve-3d; backface-visibility:hidden;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.4), 0 6px 14px rgba(0,0,0,.25); pointer-events:none }
+  .rcover{ position:absolute; inset:0; border-radius:4px; transform-origin:right center; overflow:hidden;
+    transform:rotateY(0deg); transition:transform 1s cubic-bezier(.2,.8,.2,1); backface-visibility:hidden;
+    box-shadow:0 26px 50px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.25) }
+  .rcover img{ width:100%; height:100%; object-fit:cover; display:block }
+  .rcover .rlabel{ position:absolute; left:0; right:0; bottom:0; padding:26px 14px 14px;
+    font-family:'Amiri',serif; font-size:24px; color:#f8eed6; text-align:center;
+    background:linear-gradient(rgba(18,10,4,0), rgba(18,10,4,.85)) }
+  .story.open .rcover{ transform:rotateY(-172deg) }
+  .rclose{ position:absolute; top:14px; left:14px; z-index:9; background:rgba(44,32,19,.92); color:#f4e8cd;
+    border:0; border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:15px }
+  .rhint{ position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:11px; color:rgba(240,226,191,.6) }
 
   @media (max-width:700px){
     .shelf-stage{ width:94vw; top:44% }
@@ -642,18 +659,25 @@ window.__ready = true;
   </div>
 
   <div class="story" id="story" aria-hidden="true">
-    <div class="story-card">
-      <button class="story-close" id="storyClose" aria-label="إغلاق">✕</button>
-      <img class="story-portrait" id="storyPortrait" alt="" />
-      <div class="story-body">
-        <div class="story-kicker">قصة قصيرة</div>
-        <h4 id="storyName"></h4>
-        <div class="story-rule"></div>
-        <p id="storyText"></p>
-        <div class="story-foot">من دفتر الذكريات — شخصية خيالية</div>
+    <div class="rbook" id="rbook">
+      <div class="rpage" id="rpage">
+        <img class="rportrait" id="storyPortrait" alt="" />
+        <div class="rtext">
+          <div class="rkicker">قصة قصيرة</div>
+          <h4 id="storyName"></h4>
+          <div class="rrule"></div>
+          <p id="storyText"></p>
+          <div class="rfoot">من دفتر الذكريات — شخصية خيالية</div>
+        </div>
       </div>
+      <div class="rleaf" id="rleaf3"></div>
+      <div class="rleaf" id="rleaf2"></div>
+      <div class="rleaf" id="rleaf1"></div>
+      <div class="rcover" id="rcover"><img id="rcoverImg" alt="" /><div class="rlabel" id="rlabel"></div></div>
     </div>
-  </div>
+    <button class="rclose" id="storyClose" aria-label="إغلاق">✕</button>
+    <div class="rhint">دوس على جنب الصفحة عشان تقلب</div>
+</div>
 </div>
 
 <script>
@@ -689,8 +713,12 @@ window.__ready = true;
         if (i >= PEOPLE.length) { html += '<span></span>'; continue; }
         var tilt = ((i % 5) - 2) * 0.7;
         html += '<button class="bookcard" data-i="' + i + '" style="--tilt:' + tilt.toFixed(2) + 'deg" aria-label="' + PEOPLE[i][0] + '">' +
-                  '<img src="' + PORTRAITS[i] + '" alt="صورة ' + PEOPLE[i][0] + '" loading="lazy" draggable="false">' +
-                  '<div class="plate">' + PEOPLE[i][0] + '</div>' +
+                  '<span class="cover">' +
+                    '<img src="' + PORTRAITS[i] + '" alt="غلاف كتاب ' + PEOPLE[i][0] + '" loading="lazy" draggable="false">' +
+                    '<span class="spine"></span>' +
+                    '<span class="plate">' + PEOPLE[i][0] + '</span>' +
+                  '</span>' +
+                  '<span class="pages"></span>' +
                 '</button>';
       }
       html += '</div><div class="board"></div>';
@@ -738,19 +766,54 @@ window.__ready = true;
     lib.setAttribute('aria-hidden', 'true');
     closeStory();
   }
+  var rcover = document.getElementById('rcover');
+  var rcoverImg = document.getElementById('rcoverImg');
+  var rlabel = document.getElementById('rlabel');
+  var leaves = [document.getElementById('rleaf1'), document.getElementById('rleaf2'), document.getElementById('rleaf3')];
+  var riffleTimers = [];
+
   function openStory(i){
     var p = PEOPLE[i];
     storyName.textContent = p[0];
     storyText.textContent = p[1];
     storyPortrait.src = PORTRAITS[i];
     storyPortrait.alt = 'صورة ' + p[0];
+    rcoverImg.src = PORTRAITS[i];
+    rlabel.textContent = p[0];
     story.classList.add('on');
     story.setAttribute('aria-hidden', 'false');
+
+    /* reset then open the cover, then riffle the leaves */
+    story.classList.remove('open');
+    leaves.forEach(function(l){ l.style.transition = 'none'; l.style.transform = 'rotateY(0deg)'; });
+    void story.offsetWidth;
+    riffleTimers.forEach(clearTimeout); riffleTimers = [];
+    riffleTimers.push(setTimeout(function(){ story.classList.add('open'); }, 90));
+    leaves.forEach(function(l, k){
+      riffleTimers.push(setTimeout(function(){
+        l.style.transition = 'transform .30s cubic-bezier(.3,.7,.2,1)';
+        l.style.transform = 'rotateY(-168deg)';
+      }, 780 + k * 150));
+    });
   }
   function closeStory(){
     story.classList.remove('on');
     story.setAttribute('aria-hidden', 'true');
+    story.classList.remove('open');
   }
+
+  /* click a side of the page to flip a leaf back and forth */
+  (function(){
+    var turn = false;
+    document.getElementById('rpage').addEventListener('click', function(e){
+      var r = this.getBoundingClientRect();
+      var rightSide = (e.clientX - r.left) > r.width / 2;
+      var leaf = leaves[0];
+      leaf.style.transition = 'transform .42s cubic-bezier(.3,.7,.2,1)';
+      turn = !turn;
+      leaf.style.transform = turn ? 'rotateY(-168deg)' : 'rotateY(0deg)';
+    });
+  })();
 
   openBtn.addEventListener('click', openLib);
   openBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLib(); } });

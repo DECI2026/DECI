@@ -365,6 +365,21 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
     .story-card{ flex-direction:column; gap:12px; max-height:88vh; overflow:auto }
     .story-portrait{ width:100%; aspect-ratio:16/9; object-position:50% 20% }
   }
+
+/* ===== sound effects ===== */
+#sfxBtn{position:fixed;top:14px;left:14px;z-index:60;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  background:rgba(26,17,10,.66);border:1px solid rgba(240,226,200,.26);
+  color:#f2e6cf;box-shadow:0 3px 10px rgba(0,0,0,.38);
+  transition:transform .16s ease,background .16s ease,opacity .2s ease}
+#sfxBtn:hover{transform:scale(1.06);background:rgba(44,29,16,.82)}
+#sfxBtn:active{transform:scale(.95)}
+#sfxBtn svg{width:19px;height:19px;display:block;pointer-events:none}
+#sfxBtn .off{display:none}
+#sfxBtn.muted .on{display:none}
+#sfxBtn.muted .off{display:block}
+#sfxBtn.muted{opacity:.72}
+@media(max-width:520px){#sfxBtn{width:36px;height:36px;top:10px;left:10px}#sfxBtn svg{width:17px;height:17px}}
 </style>
 </head>
 <body>
@@ -667,7 +682,7 @@ function sync(){
   }
 }
 pageFlip.on('flip', sync);
-pageFlip.on('changeState', (e, state) => { if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
+pageFlip.on('changeState', (e, state) => { if (state === 'flipping' && window.SFX) window.SFX.flip(0.7); if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
 sync();
 
 /* فتح الكتاب بالدوس على الغلاف */
@@ -1070,6 +1085,7 @@ window.__ready = true;
     currentPerson = i;
     story.classList.add('on');
     story.setAttribute('aria-hidden', 'false');
+    if (window.SFX) window.SFX.open();
     if (storyFlip){ try { storyFlip.destroy(); } catch(e){} storyFlip = null; }
     var oldHost = story.querySelector('.sbook');
     if (oldHost && oldHost.parentNode) oldHost.parentNode.removeChild(oldHost);
@@ -1096,6 +1112,7 @@ window.__ready = true;
         });
         storyFlip.loadFromHTML(host.querySelectorAll('.page'));
         storyFlip.on('flip', function(){ syncNav(); });
+        storyFlip.on('changeState', function(e, st){ if (st === 'flipping' && window.SFX) window.SFX.flip(); });
         requestAnimationFrame(function(){ try { storyFlip.update(); } catch(e){} syncNav(); });
       } catch(e){}
     });
@@ -1103,6 +1120,7 @@ window.__ready = true;
   function closeStory(){
     story.classList.remove('on');
     story.setAttribute('aria-hidden', 'true');
+    if (window.SFX) window.SFX.close();
     if (storyFlip){ try { storyFlip.destroy(); } catch(e){} storyFlip = null; }
     var oldHost = story.querySelector('.sbook');
     if (oldHost && oldHost.parentNode) oldHost.parentNode.removeChild(oldHost);
@@ -1134,6 +1152,127 @@ window.__ready = true;
     if (e.key === '+' || e.key === '=') applyZoom(zoomTarget + 0.15);
     if (e.key === '-') applyZoom(zoomTarget - 0.15);
   }, true);
+})();
+</script>
+
+<script>
+(function(){
+  var FILES = {open:'sfx-open.mp3', flip:'sfx-flip.mp3', close:'sfx-close.mp3'};
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, buffers = {}, muted = false, unlocked = false, pending = null;
+  var counts = {open:0, flip:0, close:0};
+  var t0 = Date.now();
+  try { muted = localStorage.getItem('deci-sfx-muted') === '1'; } catch(e){}
+
+  function ensure(){
+    if (ctx || !AC) return ctx;
+    try {
+      ctx = new AC();
+      ctx.onstatechange = function(){
+        if (ctx && ctx.state === 'running' && pending && (Date.now() - pending.at) < 500){
+          var q = pending; pending = null; play(q.k, q.g);
+        }
+      };
+    } catch(e){ ctx = null; }
+    return ctx;
+  }
+  function decode(c, ab){
+    return new Promise(function(res, rej){
+      try { c.decodeAudioData(ab, res, rej); } catch(e){ rej(e); }
+    });
+  }
+  function preload(){
+    var c = ensure(); if (!c) return;
+    Object.keys(FILES).forEach(function(k){
+      fetch(FILES[k], {cache:'force-cache'})
+        .then(function(r){ return r.ok ? r.arrayBuffer() : null; })
+        .then(function(ab){ if (!ab) return null; return decode(c, ab); })
+        .then(function(b){ if (b) buffers[k] = b; })
+        .catch(function(){});
+    });
+  }
+  function play(k, g){
+    if (muted) return false;
+    var c = ensure(); if (!c) return false;
+    if (c.state !== 'running'){
+      pending = {k:k, g:(g == null ? 1 : g), at:Date.now()};
+      try { c.resume(); } catch(e){}
+      return false;
+    }
+    var b = buffers[k]; if (!b) return false;
+    try {
+      var src = c.createBufferSource(), gain = c.createGain();
+      src.buffer = b;
+      gain.gain.value = (g == null ? 1 : g);
+      src.connect(gain); gain.connect(c.destination); src.start(0);
+      counts[k]++;
+      return true;
+    } catch(e){ return false; }
+  }
+
+  /* mute button */
+  var btn = document.createElement('button');
+  btn.id = 'sfxBtn'; btn.type = 'button';
+  btn.innerHTML = '<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3.6L13 19V5L7.6 9H4z"/><path d="M16.6 8.6a4.9 4.9 0 0 1 0 6.8"/><path d="M19.2 6.1a8.4 8.4 0 0 1 0 11.8"/></svg>'
+                + '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3.6L13 19V5L7.6 9H4z"/><path d="M17 9.6l4 4.8"/><path d="M21 9.6l-4 4.8"/></svg>';
+  function paint(){
+    btn.classList.toggle('muted', muted);
+    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    btn.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
+    btn.title = muted ? 'الصوت مقفول — دوس للتشغيل' : 'الصوت شغال — دوس للكتم';
+  }
+  paint();
+  btn.addEventListener('click', function(e){
+    e.stopPropagation(); e.preventDefault();
+    muted = !muted;
+    try { localStorage.setItem('deci-sfx-muted', muted ? '1' : '0'); } catch(e2){}
+    paint();
+    if (!muted){ unlocked = true; play('flip', 0.45); }
+  });
+  function mount(){
+    if (document.body && !document.body.contains(btn)) document.body.appendChild(btn);
+  }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+
+  window.SFX = {
+    open:  function(g){ return play('open',  g == null ? 0.8  : g); },
+    flip:  function(g){ return play('flip',  g == null ? 0.75 : g); },
+    close: function(g){ return play('close', g == null ? 0.8  : g); },
+    counts: counts,
+    isMuted: function(){ return muted; },
+    state: function(){ return ctx ? ctx.state : 'none'; },
+    unlocked: function(){ return unlocked; }
+  };
+
+  /* 1) start the sound the moment the page opens */
+  preload();
+  var c0 = ensure();
+  if (c0){
+    var pr = null;
+    try { pr = c0.resume(); } catch(e){}
+    var go = function(){
+      if (c0.state === 'running'){ unlocked = true; play('open', 0.75); }
+    };
+    if (pr && pr.then) pr.then(go).catch(function(){}); else go();
+  }
+
+  /* 2) fallback: unlock on the first real gesture */
+  function unlock(e){
+    var c = ensure(); if (!c) return;
+    if (c.state !== 'running'){ try { c.resume(); } catch(err){} }
+    if (unlocked) return;
+    unlocked = true;
+    document.removeEventListener('pointerdown', unlock, true);
+    document.removeEventListener('touchstart', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+    var onBook = e && e.target && e.target.closest && e.target.closest('.bookcard');
+    if (!onBook && (Date.now() - t0) < 9000){
+      setTimeout(function(){ play('open', 0.6); }, 40);
+    }
+  }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('touchstart', unlock, true);
+  document.addEventListener('keydown', unlock, true);
 })();
 </script>
 </body>

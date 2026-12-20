@@ -682,7 +682,8 @@ function sync(){
   }
 }
 pageFlip.on('flip', sync);
-pageFlip.on('changeState', (e, state) => { if (state === 'flipping' && window.SFX) window.SFX.flip(0.7); if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
+pageFlip.on('flip', function(){ if (window.SFX) window.SFX.flipOnce(0.7); });
+pageFlip.on('changeState', (e, state) => { if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
 sync();
 
 /* فتح الكتاب بالدوس على الغلاف */
@@ -1111,8 +1112,7 @@ window.__ready = true;
           swipeDistance: 24, clickEventForward: true, useMouseEvents: true, startPage: 0
         });
         storyFlip.loadFromHTML(host.querySelectorAll('.page'));
-        storyFlip.on('flip', function(){ syncNav(); });
-        storyFlip.on('changeState', function(e, st){ if (st === 'flipping' && window.SFX) window.SFX.flip(); });
+        storyFlip.on('flip', function(){ syncNav(); if (window.SFX) window.SFX.flipOnce(); });
         requestAnimationFrame(function(){ try { storyFlip.update(); } catch(e){} syncNav(); });
       } catch(e){}
     });
@@ -1161,6 +1161,7 @@ window.__ready = true;
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, buffers = {}, muted = false, unlocked = false, pending = null;
   var counts = {open:0, flip:0, close:0};
+  var lastFlip = 0;
   var t0 = Date.now();
   try { muted = localStorage.getItem('deci-sfx-muted') === '1'; } catch(e){}
 
@@ -1238,6 +1239,12 @@ window.__ready = true;
     open:  function(g){ return play('open',  g == null ? 0.8  : g); },
     flip:  function(g){ return play('flip',  g == null ? 0.75 : g); },
     close: function(g){ return play('close', g == null ? 0.8  : g); },
+    flipOnce: function(g){
+      var t = Date.now();
+      if (t - lastFlip < 140) return false;
+      lastFlip = t;
+      return play('flip', g == null ? 0.75 : g);
+    },
     counts: counts,
     isMuted: function(){ return muted; },
     state: function(){ return ctx ? ctx.state : 'none'; },

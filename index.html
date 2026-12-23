@@ -125,7 +125,10 @@
 <style>
   /* --- تنعيم التقليب: تثبيت ارتفاع التلميح + رفع صفحات التقليب على الكومبوزيتور --- */
   .hint{min-height:2.9em}
-  #book.is-turning .stf__item{will-change:transform}
+  @media (min-width:621px){ #book.is-turning .stf__item{will-change:transform} }
+  html{overflow-anchor:none}
+  html.scroll-lock, html.scroll-lock body{overflow:hidden; overscroll-behavior:none}
+  #book .stf__item{backface-visibility:hidden}
 </style>
 
 <style>
@@ -175,8 +178,8 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
   body.is-library #library{ opacity:1; visibility:visible }
   body.is-library{ overflow:hidden }
 
-  .stage{ transition:transform 1.05s cubic-bezier(.19,.9,.22,1), opacity .8s ease; transform-origin:50% 62% }
-  body.is-library .stage{ transform:translateY(-30%) scale(.62); opacity:0; visibility:hidden }
+  .stage{ transition:transform 1.15s cubic-bezier(.19,.9,.22,1), opacity .85s ease, filter .9s ease; transform-origin:50% 62% }
+  body.is-library .stage{ transform:translateY(-46%) scale(.5); opacity:0; visibility:hidden; filter:blur(2.2px) }
 
   .room{ position:absolute; inset:0; transform-origin:50% 82%;
     transform:translateY(15%) rotateX(-20deg) scale(1.24);
@@ -200,6 +203,8 @@ html{scrollbar-width:thin;scrollbar-color:#5a4028 #140d08}
     background:radial-gradient(50% 50% at 50% 0%, rgba(255,206,140,.32), rgba(255,206,140,0) 74%);
     pointer-events:none }
   .room-decor{ position:absolute; opacity:.55; pointer-events:none }
+  .room-wall, .room-shaft, .room-glow, .room-decor{ filter:blur(1.8px) }
+  body.story-open .pedestal, body.story-open .lib-note{ opacity:0; pointer-events:none; transition:opacity .3s ease }
   .decor-window{ left:5%; top:14%; width:14vw; height:32vh; border-radius:5px;
     background:linear-gradient(160deg, rgba(255,226,170,.45), rgba(255,196,126,.12));
     box-shadow:0 0 70px rgba(255,190,110,.28), inset 0 0 0 2px rgba(90,60,30,.35) }
@@ -683,7 +688,7 @@ function sync(){
 }
 pageFlip.on('flip', sync);
 pageFlip.on('flip', function(){ if (window.SFX) window.SFX.flipOnce(0.7); });
-pageFlip.on('changeState', (e, state) => { if (state === 'read') unwarm(); else bookEl.classList.add('is-turning'); sync(); });
+pageFlip.on('changeState', (e, state) => { if (state === 'read') { unwarm(); lockPageScroll(); } else bookEl.classList.add('is-turning'); sync(); });
 sync();
 
 /* فتح الكتاب بالدوس على الغلاف */
@@ -703,12 +708,22 @@ function warm(){
   warmTimer = setTimeout(unwarm, 2200);
 }
 function unwarm(){ clearTimeout(warmTimer); bookEl.classList.remove('is-turning'); }
+function turning(){ try { return !!(pageFlip.getState && pageFlip.getState() !== 'read'); } catch(e){ return false; } }
+/* تثبيت الصفحة: منع المستند من إنه يكبر وقت التقليب (ده اللي كان بيعمل الرعشة على الموبايل) */
+function lockPageScroll(){
+  if (turning()) return;
+  document.documentElement.classList.toggle('scroll-lock', document.body.scrollHeight <= window.innerHeight + 2);
+}
+lockPageScroll();
+window.addEventListener('load', lockPageScroll);
+window.addEventListener('orientationchange', () => setTimeout(lockPageScroll, 400));
 [btnPrev, btnNext].forEach((b) => {
   b.addEventListener('pointerdown', warm, { passive: true });
   b.addEventListener('touchstart', warm, { passive: true });
+  b.addEventListener('mousedown', (e) => e.preventDefault());
 });
-btnNext.addEventListener('click', () => { warm(); pageFlip.flipNext(); });
-btnPrev.addEventListener('click', () => { warm(); pageFlip.flipPrev(); });
+btnNext.addEventListener('click', () => { if (turning()) return; warm(); pageFlip.flipNext(); });
+btnPrev.addEventListener('click', () => { if (turning()) return; warm(); pageFlip.flipPrev(); });
 btnClose.addEventListener('click', () => pageFlip.flip(0));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') pageFlip.flipNext();
@@ -716,7 +731,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') pageFlip.flip(0);
 });
 let lastW = window.innerWidth;
+let lockTimer = null;
 window.addEventListener('resize', () => {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockPageScroll, 220);
   if ((window.innerWidth < 620) !== (lastW < 620) || Math.abs(window.innerWidth - lastW) > 220) location.reload();
   lastW = window.innerWidth;
 });
@@ -1116,6 +1134,7 @@ window.__ready = true;
   function openStory(i){
     currentPerson = i;
     story.classList.add('on');
+    document.body.classList.add('story-open');
     story.setAttribute('aria-hidden', 'false');
     if (window.SFX) window.SFX.open();
     if (storyFlip){ try { storyFlip.destroy(); } catch(e){} storyFlip = null; }
@@ -1150,6 +1169,7 @@ window.__ready = true;
   }
   function closeStory(){
     story.classList.remove('on');
+    document.body.classList.remove('story-open');
     story.setAttribute('aria-hidden', 'true');
     if (window.SFX) window.SFX.close();
     if (storyFlip){ try { storyFlip.destroy(); } catch(e){} storyFlip = null; }
